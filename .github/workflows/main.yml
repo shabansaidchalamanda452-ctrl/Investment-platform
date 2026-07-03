@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Platform - Admin & User System</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #cbd5e1;
+            --sidebar-hover: #334155;
+            --sidebar-active: #3b82f6;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gold: #d4a853;
+            --accent1: #8b5cf6;
+            --accent2: #ec4899;
+            --accent3: #f97316;
+            --accent4: #14b8a6;
+            --accent5: #6366f1;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            transition: var(--transition);
+        }
+        /* Auth Screen */
+        #auth-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #1a1a2e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #auth-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .auth-container {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px;
+            width: 440px;
+            max-width: 95vw;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+            color: #1e293b;
+        }
+        .auth-container .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 28px;
+            font-size: 0.9rem;
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 4px;
+            background: #f1f5f9;
+            border-radius: 30px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 26px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            border: none;
+            background: transparent;
+            color: #64748b;
+        }
+        .auth-tab.active {
+            background: #fff;
+            color: #1e293b;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: #f8fafc;
+            color: #1e293b;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .btn {
+            padding: 11px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            width: 100%;
+            justify-content: center;
+            font-size: 1rem;
+            padding: 13px;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: #475569;
+        }
+        .btn-outline:hover {
+            background: #f8fafc;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: #000;
+        }
+        .btn-gold {
+            background: var(--gold);
+            color: #1e293b;
+        }
+        /* Main App Layout */
+        #app-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #app-container.visible {
+            opacity: 1;
+        }
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
+        }
+        .sidebar-header {
+            padding: 22px 20px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-header .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #fff;
+            font-weight: bold;
+        }
+        .sidebar-header h3 {
+            font-size: 1rem;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 0;
+        }
+        .sidebar-nav .nav-section {
+            padding: 8px 20px 4px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            font-weight: 700;
+        }
+        .sidebar-nav .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+            margin: 2px 0;
+            color: #cbd5e1;
+        }
+        .sidebar-nav .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+        .sidebar-nav .nav-item.active {
+            background: #1e3a5f;
+            border-left-color: var(--sidebar-active);
+            color: #fff;
+            font-weight: 600;
+        }
+        .sidebar-nav .nav-item .icon {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .sidebar-footer:hover {
+            background: #2d1a1a;
+        }
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+        .main-content {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+            max-height: 100vh;
+            background: #f8fafc;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+            animation: fadeSlideIn 0.35s ease;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .page-header {
+            margin-bottom: 24px;
+        }
+        .page-header h2 {
+            font-size: 1.5rem;
+            color: #1e293b;
+        }
+        .page-header p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+        .category-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .category-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        .category-card.closed {
+            opacity: 0.7;
+            border-color: #e2e8f0;
+        }
+        .category-card.closed::after {
+            content: 'CLOSED';
+            position: absolute;
+            top: 16px;
+            right: -30px;
+            background: #ef4444;
+            color: #fff;
+            padding: 4px 40px;
+            transform: rotate(45deg);
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .category-card .cat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+        .category-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+        .category-card .investment {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        .category-card .subscriber-count {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-board {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        /* Chat Room */
+        .chat-container {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            height: 60vh;
+            max-height: 500px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .chat-msg {
+            padding: 10px 14px;
+            border-radius: 16px;
+            max-width: 75%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .chat-msg.own {
+            background: #dbeafe;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-msg.other {
+            background: #f1f5f9;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg .sender {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 2px;
+        }
+        .chat-msg .time {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 4px;
+            text-align: right;
+        }
+        .chat-input-row {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #e2e8f0;
+            gap: 8px;
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        .chat-input-row button {
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+        .chat-input-row button:hover {
+            background: var(--primary-dark);
+        }
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.25s ease;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 28px;
+            width: 500px;
+            max-width: 92vw;
+            box-shadow: var(--shadow-lg);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal h3 {
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        /* Three-dot menu */
+        .three-dot-menu {
+            position: relative;
+            display: inline-block;
+        }
+        .three-dot-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 50%;
+            transition: var(--transition);
+            color: #475569;
+        }
+        .three-dot-btn:hover {
+            background: #e2e8f0;
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            min-width: 200px;
+            z-index: 300;
+            overflow: hidden;
+            display: none;
+        }
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeSlideIn 0.2s ease;
+        }
+        .dropdown-menu .dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dropdown-menu .dropdown-item:hover {
+            background: #f1f5f9;
+        }
+        /* Report area */
+        .report-area {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin: 12px 0;
+        }
+        .notification-banner {
+            background: #dbeafe;
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            margin: 8px 0;
+            font-size: 0.9rem;
+            border-left: 4px solid #3b82f6;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                min-width: 60px;
+            }
+            .sidebar-header h3,
+            .sidebar-nav .nav-item span:not(.icon),
+            .sidebar-nav .nav-section,
+            .sidebar-footer span {
+                display: none;
+            }
+            .sidebar-nav .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+            .main-content {
+                padding: 16px;
+            }
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen">
+        <div class="auth-container" id="auth-container">
+            <h2>🏦 Investment Platform</h2>
+            <p class="subtitle">Join the community or sign in to your account</p>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Sign In</button>
+                <button class="auth-tab" data-tab="register">Create Account</button>
+            </div>
+            <div id="login-form">
+                <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@email.com"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="Enter password"></div>
+                <button class="btn btn-primary" id="btn-login">Sign In</button>
+                <p style="text-align:center;margin-top:12px;font-size:0.8rem;color:#64748b;">
+                    Admin? Use: chairman@company.com / ceo@company.com / director@company.com<br>Password: admin123
+                </p>
+            </div>
+            <div id="register-form" style="display:none;">
+                <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Your full name"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="your@email.com"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Create password"></div>
+                <div class="form-group"><label>Referral Code (optional)</label><input type="text" id="reg-referral" placeholder="Enter referral code"></div>
+                <button class="btn btn-primary" id="btn-register">Create Account</button>
+            </div>
+            <!-- Admin Role Selection (hidden initially) -->
+            <div id="admin-role-select" style="display:none;">
+                <h3 style="text-align:center;margin-bottom:16px;">Select Your Role</h3>
+                <p style="text-align:center;color:#64748b;margin-bottom:20px;">You are logging in as an administrator</p>
+                <button class="btn btn-primary" data-role="chairman" style="margin-bottom:8px;">🏛️ Login as Chairman</button>
+                <button class="btn btn-outline" data-role="ceo" style="margin-bottom:8px;width:100%;">💼 Login as CEO</button>
+                <button class="btn btn-outline" data-role="director" style="width:100%;">📋 Login as Director</button>
+                <button class="btn btn-sm btn-outline" id="btn-back-role" style="margin-top:10px;width:100%;">← Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">🏦</div>
+                <h3>InvestCo<br>Platform</h3>
+            </div>
+            <nav class="sidebar-nav" id="sidebar-nav">
+                <!-- Dynamically filled -->
+            </nav>
+            <div class="sidebar-footer" id="logout-btn">
+                <div class="user-avatar" id="user-avatar-display">U</div>
+                <span id="sidebar-user-name" style="font-size:0.85rem;">User</span>
+                <span style="margin-left:auto;font-size:0.7rem;">🚪</span>
+            </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- User Home Page -->
+            <div class="page" id="page-user-home">
+                <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <h2>📊 Investment Categories</h2>
+                        <p>Choose a category to invest and join the community</p>
+                    </div>
+                    <div class="three-dot-menu">
+                        <button class="three-dot-btn" id="user-menu-btn" title="Options">⋮</button>
+                        <div class="dropdown-menu" id="user-dropdown">
+                            <div class="dropdown-item" data-page="home">🏠 Home</div>
+                            <div class="dropdown-item" data-page="about">ℹ️ About Us</div>
+                            <div class="dropdown-item" data-page="business">📈 Business Status</div>
+                            <div class="dropdown-item" data-page="contact">📞 Contact Us</div>
+                            <div class="dropdown-item" data-page="referral">🔗 Referral</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-grid" id="category-grid"></div>
+            </div>
+            <!-- About Us Page -->
+            <div class="page" id="page-user-about">
+                <div class="page-header"><h2>ℹ️ About Us</h2></div>
+                <div class="stat-card" id="about-us-content" style="padding:24px;">
+                    <p style="color:#64748b;">Loading about us information...</p>
+                </div>
+            </div>
+            <!-- Business Status Page -->
+            <div class="page" id="page-user-business">
+                <div class="page-header"><h2>📈 Business Status</h2></div>
+                <div id="business-status-content" style="padding:24px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                    <p style="color:#64748b;">Loading business updates...</p>
+                </div>
+            </div>
+            <!-- Contact Us Page -->
+            <div class="page" id="page-user-contact">
+                <div class="page-header"><h2>📞 Contact Us</h2></div>
+                <div class="stat-card" id="contact-us-content" style="padding:24px;">
+                    <p style="color:#64748b;">Loading contact information...</p>
+                </div>
+            </div>
+            <!-- Referral Page -->
+            <div class="page" id="page-user-referral">
+                <div class="page-header"><h2>🔗 Referral</h2></div>
+                <div class="stat-card" style="padding:24px;text-align:center;">
+                    <p style="font-weight:600;margin-bottom:8px;">Your Referral Link</p>
+                    <p style="word-break:break-all;color:#3b82f6;font-size:0.9rem;" id="referral-link-display"></p>
+                    <button class="btn btn-sm btn-primary" id="copy-referral-btn" style="margin-top:10px;">📋 Copy Link</button>
+                </div>
+            </div>
+            <!-- Category Detail / Chat Room Page -->
+            <div class="page" id="page-category-detail">
+                <div class="page-header" style="display:flex;align-items:center;gap:12px;">
+                    <button class="btn btn-sm btn-outline" id="btn-back-categories">← Back</button>
+                    <div><h2 id="cat-detail-title">Category</h2><p id="cat-detail-subtitle"></p></div>
+                </div>
+                <div id="cat-detail-info" style="margin-bottom:16px;"></div>
+                <div class="chat-container" id="chat-container">
+                    <div class="chat-messages" id="chat-messages"></div>
+                    <div class="chat-input-row">
+                        <input type="text" id="chat-input" placeholder="Type a message...">
+                        <button id="chat-send-btn">➤</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Chairman Page -->
+            <div class="page" id="page-chairman">
+                <div class="page-header"><h2>🏛️ Chairman Dashboard</h2><p>Full system control</p></div>
+                <div class="stats-row" id="chairman-stats"></div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+                    <button class="btn btn-primary btn-sm" id="btn-add-category">+ Add Category</button>
+                    <button class="btn btn-outline btn-sm" id="btn-manage-admins">Manage Admins</button>
+                    <button class="btn btn-outline btn-sm" id="btn-edit-about">Edit About Us</button>
+                    <button class="btn btn-outline btn-sm" id="btn-edit-contact">Edit Contact Info</button>
+                    <button class="btn btn-outline btn-sm" id="btn-edit-business">Edit Business Status</button>
+                    <button class="btn btn-outline btn-sm" id="btn-view-reports">View CEO Reports</button>
+                </div>
+                <div class="category-grid" id="chairman-category-grid"></div>
+                <div id="chairman-reports-area" style="margin-top:20px;"></div>
+            </div>
+            <!-- CEO Page -->
+            <div class="page" id="page-ceo">
+                <div class="page-header"><h2>💼 CEO Dashboard</h2><p>Supervise categories & write reports</p></div>
+                <div class="stats-row" id="ceo-stats"></div>
+                <div style="margin-bottom:16px;">
+                    <button class="btn btn-primary btn-sm" id="btn-write-report">📝 Write Report to Chairman</button>
+                </div>
+                <div class="category-grid" id="ceo-category-grid"></div>
+            </div>
+            <!-- Director Page -->
+            <div class="page" id="page-director">
+                <div class="page-header"><h2>📋 Director Dashboard</h2><p>Access discussions & send notifications</p></div>
+                <div style="margin-bottom:16px;">
+                    <button class="btn btn-primary btn-sm" id="btn-send-notification">📢 Send Notification to Users</button>
+                </div>
+                <div class="category-grid" id="director-category-grid"></div>
+                <div id="director-notifications-sent" style="margin-top:16px;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal-content"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ DATA STORE ============
+            const DEFAULT_DATA = {
+                users: [],
+                admins: [
+                    { id: 'admin1', name: 'Chairman', email: 'chairman@company.com', password: 'admin123',
+                        role: 'chairman' },
+                    { id: 'admin2', name: 'CEO', email: 'ceo@company.com', password: 'admin123', role: 'ceo' },
+                    { id: 'admin3', name: 'Director', email: 'director@company.com', password: 'admin123',
+                        role: 'director' },
+                ],
+                categories: [
+                    { id: 'cat1', name: 'Restaurant Business', investment: 100000, maxSubscribers: 100,
+                        icon: '🍽️', color: '#f97316', subscribers: [], chatMessages: [], closed: false,
+                        boardOfDirectors: [] },
+                    { id: 'cat2', name: 'Furniture Business', investment: 200000, maxSubscribers: 100,
+                        icon: '🪑', color: '#8b5cf6', subscribers: [], chatMessages: [], closed: false,
+                        boardOfDirectors: [] },
+                    { id: 'cat3', name: 'Transportation (Boda Boda)', investment: 300000, maxSubscribers: 100,
+                        icon: '🏍️', color: '#ec4899', subscribers: [], chatMessages: [], closed: false,
+                        boardOfDirectors: [] },
+                    { id: 'cat4', name: 'Agricultural Goods', investment: 400000, maxSubscribers: 100,
+                        icon: '🌾', color: '#14b8a6', subscribers: [], chatMessages: [], closed: false,
+                        boardOfDirectors: [] },
+                    { id: 'cat5', name: 'Agricultural Mechanics', investment: 500000, maxSubscribers: 1000,
+                        icon: '⚙️', color: '#6366f1', subscribers: [], chatMessages: [], closed: false,
+                        boardOfDirectors: [] },
+                ],
+                reports: [],
+                notifications: [],
+                aboutUs: 'Welcome to InvestCo Platform! We are a community-driven investment group focused on empowering entrepreneurs across Tanzania. Our mission is to pool resources and create sustainable businesses that benefit all members.',
+                contactInfo: '📧 Email: info@investco.co.tz\n📞 Phone: +255 700 000 000\n📍 Location: Dar es Salaam, Tanzania\n🏢 Office Hours: Mon-Fri 8AM-5PM',
+                businessUpdates: '📊 Current overall portfolio performance:\n• Total investments: Growing\n• Active categories: 5\n• Total members: Growing daily\n• Dividend status: Quarterly distributions',
+                nextUserId: 1,
+                nextCatId: 6,
+            };
+
+            function loadData() {
+                const raw = localStorage.getItem('investco_data');
+                if (raw) {
+                    try { return JSON.parse(raw); } catch (e) { return JSON.parse(JSON.stringify(
+                            DEFAULT_DATA)); }
+                }
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+
+            function saveData(data) {
+                localStorage.setItem('investco_data', JSON.stringify(data));
+            }
+
+            let DATA = loadData();
+            let currentUser = null; // { id, name, email, role: 'user'|'chairman'|'ceo'|'director' }
+            let currentPage = 'user-home';
+            let viewingCategoryId = null;
+            let pendingAdminEmail = null;
+
+            // ============ DOM REFS ============
+            const authScreen = document.getElementById('auth-screen');
+            const appContainer = document.getElementById('app-container');
+            const authContainer = document.getElementById('auth-container');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const adminRoleSelect = document.getElementById('admin-role-select');
+            const sidebarNav = document.getElementById('sidebar-nav');
+            const mainContent = document.getElementById('main-content');
+            const categoryGrid = document.getElementById('category-grid');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalContent = document.getElementById('modal-content');
+            const userDropdown = document.getElementById('user-dropdown');
+            const userMenuBtn = document.getElementById('user-menu-btn');
+
+            // ============ HELPERS ============
+            function formatTsh(amount) {
+                return amount.toLocaleString('en-TZ') + ' Tsh';
+            }
+
+            function generateId() {
+                return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            }
+
+            function showModal(html) {
+                modalContent.innerHTML = html;
+                modalOverlay.classList.add('show');
+            }
+
+            function hideModal() {
+                modalOverlay.classList.remove('show');
+            }
+
+            function showPage(pageName) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const pageEl = document.getElementById('page-' + pageName);
+                if (pageEl) pageEl.classList.add('active');
+                currentPage = pageName;
+                // Update active nav
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+                if (navItem) navItem.classList.add('active');
+                // Refresh content
+                if (pageName === 'user-home' || pageName === 'chairman' || pageName === 'ceo' || pageName ===
+                    'director') {
+                    renderCategoryGrids();
+                }
+                if (pageName === 'user-about') renderAboutUs();
+                if (pageName === 'user-business') renderBusinessStatus();
+                if (pageName === 'user-contact') renderContactUs();
+                if (pageName === 'user-referral') renderReferral();
+                if (pageName === 'chairman') renderChairmanPage();
+                if (pageName === 'ceo') renderCEOPage();
+                if (pageName === 'director') renderDirectorPage();
+                if (pageName === 'category-detail' && viewingCategoryId) renderCategoryDetail(viewingCategoryId);
+            }
+
+            function getCategoryById(id) {
+                return DATA.categories.find(c => c.id === id);
+            }
+
+            function isUserSubscribed(catId) {
+                if (!currentUser || currentUser.role !== 'user') return false;
+                const cat = getCategoryById(catId);
+                return cat && cat.subscribers.includes(currentUser.id);
+            }
+
+            // ============ AUTH ============
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove(
+                        'active'));
+                    tab.classList.add('active');
+                    const tabName = tab.dataset.tab;
+                    loginForm.style.display = tabName === 'login' ? 'block' : 'none';
+                    registerForm.style.display = tabName === 'register' ? 'block' : 'none';
+                    adminRoleSelect.style.display = 'none';
+                    pendingAdminEmail = null;
+                });
+            });
+
+            document.getElementById('btn-login').addEventListener('click', () => {
+                const email = document.getElementById('login-email').value.trim().toLowerCase();
+                const password = document.getElementById('login-password').value.trim();
+                if (!email || !password) return alert('Please fill in all fields.');
+
+                // Check admins
+                const admin = DATA.admins.find(a => a.email.toLowerCase() === email && a.password ===
+                password);
+                if (admin) {
+                    pendingAdminEmail = email;
+                    loginForm.style.display = 'none';
+                    registerForm.style.display = 'none';
+                    adminRoleSelect.style.display = 'block';
+                    return;
+                }
+                // Check users
+                const user = DATA.users.find(u => u.email.toLowerCase() === email && u.password === password);
+                if (user) {
+                    currentUser = { id: user.id, name: user.name, email: user.email, role: 'user' };
+                    enterApp();
+                    return;
+                }
+                alert('Invalid credentials. Please try again.');
+            });
+
+            document.getElementById('btn-register').addEventListener('click', () => {
+                const name = document.getElementById('reg-name').value.trim();
+                const email = document.getElementById('reg-email').value.trim().toLowerCase();
+                const password = document.getElementById('reg-password').value.trim();
+                const referral = document.getElementById('reg-referral').value.trim();
+                if (!name || !email || !password) return alert('Please fill in all fields.');
+                if (DATA.users.find(u => u.email.toLowerCase() === email)) return alert(
+                    'Email already registered.');
+                if (DATA.admins.find(a => a.email.toLowerCase() === email)) return alert(
+                    'This email is reserved for admin.');
+
+                const newUser = {
+                    id: 'user_' + DATA.nextUserId,
+                    name,
+                    email,
+                    password,
+                    role: 'user',
+                    referralCode: 'REF' + DATA.nextUserId + Math.random().toString(36).substr(2, 4)
+                        .toUpperCase(),
+                    referredBy: referral || null,
+                    subscribedCategories: [],
+                };
+                DATA.nextUserId++;
+                DATA.users.push(newUser);
+                saveData(DATA);
+                currentUser = { id: newUser.id, name: newUser.name, email: newUser.email, role: 'user' };
+                alert('Account created successfully! Welcome, ' + name + '!');
+                enterApp();
+            });
+
+            // Admin role selection
+            adminRoleSelect.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-role]');
+                if (!btn) return;
+                const role = btn.dataset.role;
+                const admin = DATA.admins.find(a => a.email.toLowerCase() === pendingAdminEmail && a.role ===
+                    role);
+                if (admin) {
+                    currentUser = { id: admin.id, name: admin.name, email: admin.email, role: role };
+                    enterApp();
+                } else {
+                    alert('No ' + role + ' account found with these credentials.');
+                }
+            });
+
+            document.getElementById('btn-back-role').addEventListener('click', () => {
+                adminRoleSelect.style.display = 'none';
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                pendingAdminEmail = null;
+            });
+
+            function enterApp() {
+                authScreen.classList.add('hidden');
+                appContainer.classList.add('visible');
+                document.getElementById('user-avatar-display').textContent = currentUser.name.charAt(0)
+                    .toUpperCase();
+                document.getElementById('sidebar-user-name').textContent = currentUser.name + ' (' + currentUser
+                    .role + ')';
+                buildSidebar();
+                if (currentUser.role === 'user') {
+                    showPage('user-home');
+                } else if (currentUser.role === 'chairman') {
+                    showPage('chairman');
+                } else if (currentUser.role === 'ceo') {
+                    showPage('ceo');
+                } else if (currentUser.role === 'director') {
+                    showPage('director');
+                }
+                renderCategoryGrids();
+            }
+
+            // ============ SIDEBAR ============
+            function buildSidebar() {
+                let navHTML = '';
+                if (currentUser.role === 'user') {
+                    navHTML = `
+                <div class="nav-section">User Menu</div>
+                <div class="nav-item active" data-page="user-home"><span class="icon">🏠</span><span>Home</span></div>
+                <div class="nav-item" data-page="user-about"><span class="icon">ℹ️</span><span>About Us</span></div>
+                <div class="nav-item" data-page="user-business"><span class="icon">📈</span><span>Business Status</span></div>
+                <div class="nav-item" data-page="user-contact"><span class="icon">📞</span><span>Contact Us</span></div>
+                <div class="nav-item" data-page="user-referral"><span class="icon">🔗</span><span>Referral</span></div>`;
+                } else if (currentUser.role === 'chairman') {
+                    navHTML = `
+                <div class="nav-section">Chairman Panel</div>
+                <div class="nav-item active" data-page="chairman"><span class="icon">🏛️</span><span>Dashboard</span></div>
+                <div class="nav-item" data-page="user-home"><span class="icon">👥</span><span>View User Categories</span></div>`;
+                } else if (currentUser.role === 'ceo') {
+                    navHTML = `
+                <div class="nav-section">CEO Panel</div>
+                <div class="nav-item active" data-page="ceo"><span class="icon">💼</span><span>Dashboard</span></div>
+                <div class="nav-item" data-page="user-home"><span class="icon">📊</span><span>View Categories</span></div>`;
+                } else if (currentUser.role === 'director') {
+                    navHTML = `
+                <div class="nav-section">Director Panel</div>
+                <div class="nav-item active" data-page="director"><span class="icon">📋</span><span>Dashboard</span></div>
+                <div class="nav-item" data-page="user-home"><span class="icon">💬</span><span>View Discussions</span></div>`;
+                }
+                sidebarNav.innerHTML = navHTML;
+
+                // Nav click handlers
+                sidebarNav.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const page = item.dataset.page;
+                        if (page === 'user-home' && currentUser.role !== 'user') {
+                            // Admins viewing user categories
+                            viewingCategoryId = null;
+                            showPage('user-home');
+                        } else if (page) {
+                            viewingCategoryId = null;
+                            showPage(page);
+                        }
+                    });
+                });
+            }
+
+            // ============ LOGOUT ============
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to logout?')) {
+                    currentUser = null;
+                    viewingCategoryId = null;
+                    pendingAdminEmail = null;
+                    authScreen.classList.remove('hidden');
+                    appContainer.classList.remove('visible');
+                    document.getElementById('login-email').value = '';
+                    document.getElementById('login-password').value = '';
+                    loginForm.style.display = 'block';
+                    registerForm.style.display = 'none';
+                    adminRoleSelect.style.display = 'none';
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelector('.auth-tab[data-tab="login"]').classList.add('active');
+                }
+            });
+
+            // ============ USER DROPDOWN (3-dot menu) ============
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+            document.addEventListener('click', () => userDropdown.classList.remove('show'));
+            userDropdown.querySelectorAll('.dropdown-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const page = item.dataset.page;
+                    viewingCategoryId = null;
+                    showPage('user-' + page);
+                    userDropdown.classList.remove('show');
+                });
+            });
+
+            // ============ RENDER CATEGORY GRIDS ============
+            function renderCategoryGrids() {
+                const userGrid = document.getElementById('category-grid');
+                const chairmanGrid = document.getElementById('chairman-category-grid');
+                const ceoGrid = document.getElementById('ceo-category-grid');
+                const directorGrid = document.getElementById('director-category-grid');
+
+                const gridHTML = DATA.categories.map(cat => {
+                    const subCount = cat.subscribers.length;
+                    const maxSub = cat.maxSubscribers;
+                    const pct = Math.min(100, Math.round((subCount / maxSub) * 100));
+                    const isClosed = cat.closed || subCount >= maxSub;
+                    const fillColor = cat.color || '#3b82f6';
+                    return `
+                <div class="category-card ${isClosed ? 'closed' : ''}" data-cat-id="${cat.id}" style="cursor:pointer;">
+                  <div class="cat-icon" style="background:${fillColor}20;color:${fillColor};">${cat.icon}</div>
+                  <h3>${cat.name}</h3>
+                  <p class="investment">${formatTsh(cat.investment)}</p>
+                  <p class="subscriber-count">👥 ${subCount} / ${maxSub} subscribers ${cat.id==='cat5'&&cat.boardOfDirectors.length>0?'<span class="badge badge-board">Board: '+cat.boardOfDirectors.length+'</span>':''}</p>
+                  <div class="progress-bar"><div class="fill" style="width:${pct}%;background:${fillColor};"></div></div>
+                  ${isClosed ? '<p style="color:#ef4444;font-size:0.8rem;margin-top:4px;">🔒 Closed</p>' : '<p style="color:#10b981;font-size:0.8rem;margin-top:4px;">✅ Open for subscription</p>'}
+                </div>`;
+                }).join('');
+
+                if (userGrid) userGrid.innerHTML = gridHTML;
+                if (chairmanGrid) chairmanGrid.innerHTML = gridHTML;
+                if (ceoGrid) ceoGrid.innerHTML = gridHTML;
+                if (directorGrid) directorGrid.innerHTML = gridHTML;
+
+                // Add click handlers
+                document.querySelectorAll('.category-card[data-cat-id]').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const catId = card.dataset.catId;
+                        viewingCategoryId = catId;
+                        if (currentUser.role === 'user') {
+                            handleUserCategoryClick(catId);
+                        } else if (currentUser.role === 'director') {
+                            showPage('category-detail');
+                        } else if (currentUser.role === 'ceo') {
+                            showPage('category-detail');
+                        } else if (currentUser.role === 'chairman') {
+                            showPage('category-detail');
+                        }
+                    });
+                });
+            }
+
+            function handleUserCategoryClick(catId) {
+                const cat = getCategoryById(catId);
+                if (!cat) return;
+                const isClosed = cat.closed || cat.subscribers.length >= cat.maxSubscribers;
+                if (isClosed && !isUserSubscribed(catId)) {
+                    alert('This category is closed. It has reached its maximum number of subscribers.');
+                    return;
+                }
+                if (!isUserSubscribed(catId) && !isClosed) {
+                    // Show subscription prompt
+                    showModal(`
+                <h3>Subscribe to ${cat.name}</h3>
+                <p>Investment required: <strong>${formatTsh(cat.investment)}</strong></p>
+                <p>Current subscribers: ${cat.subscribers.length} / ${cat.maxSubscribers}</p>
+                ${cat.id==='cat5' ? '<p style="color:#6366f1;"><strong>Special:</strong> This category requires 1000 subscribers and allows members to be appointed to the Board of Directors.</p>' : ''}
+                <p style="color:#64748b;font-size:0.85rem;">By subscribing, you agree to invest the stated amount and join the group chat upon the category filling up.</p>
+                <div class="modal-actions">
+                  <button class="btn btn-outline btn-sm" id="modal-cancel">Cancel</button>
+                  <button class="btn btn-primary btn-sm" id="modal-subscribe">✅ Subscribe Now</button>
+                </div>
+              `);
+                    document.getElementById('modal-cancel').addEventListener('click', hideModal);
+                    document.getElementById('modal-subscribe').addEventListener('click', () => {
+                        subscribeUserToCategory(catId);
+                        hideModal();
+                    });
+                } else {
+                    // Already subscribed - go to chat
+                    showPage('category-detail');
+                }
+            }
+
+            function subscribeUserToCategory(catId) {
+                const cat = getCategoryById(catId);
+                if (!cat || cat.closed || cat.subscribers.length >= cat.maxSubscribers) return;
+                if (cat.subscribers.includes(currentUser.id)) return;
+                cat.subscribers.push(currentUser.id);
+                // Also update user's subscribed categories
+                const user = DATA.users.find(u => u.id === currentUser.id);
+                if (user && !user.subscribedCategories.includes(catId)) {
+                    user.subscribedCategories.push(catId);
+                }
+                // Check if should close
+                if (cat.subscribers.length >= cat.maxSubscribers) {
+                    cat.closed = true;
+                }
+                // For cat5, check board of directors eligibility
+                if (cat.id === 'cat5' && cat.subscribers.length >= 1000 && cat.boardOfDirectors.length === 0) {
+                    // Auto-appoint first 5 subscribers as board members
+                    const boardMembers = cat.subscribers.slice(0, 5);
+                    cat.boardOfDirectors = boardMembers.map(uid => {
+                        const u = DATA.users.find(u => u.id === uid);
+                        return { userId: uid, name: u ? u.name : 'Unknown', position: 'Board Member',
+                            appointedAt: new Date().toISOString() };
+                    });
+                }
+                saveData(DATA);
+                alert('Successfully subscribed to ' + cat.name + '!');
+                renderCategoryGrids();
+                viewingCategoryId = catId;
+                showPage('category-detail');
+            }
+
+            // ============ CATEGORY DETAIL & CHAT ============
+            function renderCategoryDetail(catId) {
+                const cat = getCategoryById(catId);
+                if (!cat) return;
+                document.getElementById('cat-detail-title').textContent = cat.icon + ' ' + cat.name;
+                document.getElementById('cat-detail-subtitle').textContent = 'Investment: ' + formatTsh(cat
+                .investment) + ' | Subscribers: ' + cat.subscribers.length + '/' + cat.maxSubscribers;
+                const infoDiv = document.getElementById('cat-detail-info');
+                let infoHTML = '';
+                if (cat.id === 'cat5' && cat.boardOfDirectors.length > 0) {
+                    infoHTML +=
+                        '<div class="notification-banner"><strong>🏛️ Board of Directors:</strong><br>';
+                    cat.boardOfDirectors.forEach(b => {
+                        infoHTML += '• ' + b.name + ' - ' + b.position + '<br>';
+                    });
+                    infoHTML += '</div>';
+                }
+                if (cat.closed) {
+                    infoHTML +=
+                        '<div class="notification-banner" style="background:#fef2f2;border-left-color:#ef4444;">🔒 This category is <strong>closed</strong>. Maximum subscribers reached.</div>';
+                }
+                infoDiv.innerHTML = infoHTML;
+
+                // Render chat
+                const chatMessages = document.getElementById('chat-messages');
+                chatMessages.innerHTML = cat.chatMessages.map(m => {
+                    const isOwn = currentUser && (m.userId === currentUser.id);
+                    return `
+                <div class="chat-msg ${isOwn ? 'own' : 'other'}">
+                  <div class="sender">${m.senderName}</div>
+                  <div>${m.text}</div>
+                  <div class="time">${new Date(m.timestamp).toLocaleString()}</div>
+                </div>`;
+                }).join('');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                document.getElementById('chat-input').value = '';
+                document.getElementById('chat-input').onkeydown = (e) => {
+                    if (e.key === 'Enter') sendChatMessage(catId);
+                };
+                document.getElementById('chat-send-btn').onclick = () => sendChatMessage(catId);
+            }
+
+            function sendChatMessage(catId) {
+                const input = document.getElementById('chat-input');
+                const text = input.value.trim();
+                if (!text || !currentUser) return;
+                const cat = getCategoryById(catId);
+                if (!cat) return;
+                // Check access
+                if (currentUser.role === 'user' && !cat.subscribers.includes(currentUser.id)) {
+                    alert('You must be subscribed to this category to chat.');
+                    return;
+                }
+                cat.chatMessages.push({
+                    userId: currentUser.id,
+                    senderName: currentUser.name + (currentUser.role !== 'user' ? ' (' + currentUser.role +
+                        ')' : ''),
+                    text: text,
+                    timestamp: new Date().toISOString(),
+                });
+                saveData(DATA);
+                input.value = '';
+                renderCategoryDetail(catId);
+            }
+
+            document.getElementById('btn-back-categories').addEventListener('click', () => {
+                viewingCategoryId = null;
+                if (currentUser.role === 'user') showPage('user-home');
+                else if (currentUser.role === 'chairman') showPage('chairman');
+                else if (currentUser.role === 'ceo') showPage('ceo');
+                else if (currentUser.role === 'director') showPage('director');
+            });
+
+            // ============ USER PAGES ============
+            function renderAboutUs() {
+                document.getElementById('about-us-content').innerHTML =
+                    '<p style="white-space:pre-line;">' + DATA.aboutUs + '</p>';
+            }
+
+            function renderBusinessStatus() {
+                document.getElementById('business-status-content').innerHTML =
+                    '<p style="white-space:pre-line;">' + DATA.businessUpdates + '</p>';
+            }
+
+            function renderContactUs() {
+                document.getElementById('contact-us-content').innerHTML =
+                    '<p style="white-space:pre-line;">' + DATA.contactInfo + '</p>';
+            }
+
+            function renderReferral() {
+                const user = DATA.users.find(u => u.id === currentUser.id);
+                const refCode = user ? user.referralCode : 'N/A';
+                const link = window.location.origin + window.location.pathname + '?ref=' + refCode;
+                document.getElementById('referral-link-display').textContent = link;
+                document.getElementById('copy-referral-btn').onclick = () => {
+                    navigator.clipboard.writeText(link).then(() => alert('Referral link copied!'));
+                };
+            }
+
+            // ============ CHAIRMAN PAGE ============
+            function renderChairmanPage() {
+                const statsDiv = document.getElementById('chairman-stats');
+                const totalUsers = DATA.users.length;
+                const totalSubs = DATA.categories.reduce((sum, c) => sum + c.subscribers.length, 0);
+                const totalReports = DATA.reports.length;
+                statsDiv.innerHTML = `
+              <div class="stat-card" style="border-left-color:#3b82f6;"><div class="stat-value">${totalUsers}</div><div class="stat-label">Total Users</div></div>
+              <div class="stat-card" style="border-left-color:#10b981;"><div class="stat-value">${totalSubs}</div><div class="stat-label">Total Subscriptions</div></div>
+              <div class="stat-card" style="border-left-color:#f59e0b;"><div class="stat-value">${DATA.categories.length}</div><div class="stat-label">Categories</div></div>
+              <div class="stat-card" style="border-left-color:#ef4444;"><div class="stat-value">${totalReports}</div><div class="stat-label">CEO Reports</div></div>`;
+                // Render reports
+                const reportsArea = document.getElementById('chairman-reports-area');
+                if (DATA.reports.length > 0) {
+                    reportsArea.innerHTML = '<h3 style="margin-bottom:12px;">📋 CEO Reports</h3>' + DATA.reports.map(
+                        (r, i) => `
+                <div class="report-area">
+                  <strong>Report #${i+1}</strong> - ${new Date(r.timestamp).toLocaleString()}
+                  <p style="white-space:pre-line;margin-top:8px;">${r.content}</p>
+                  <button class="btn btn-sm btn-danger delete-report-btn" data-index="${i}">🗑️ Delete</button>
+                </div>`).join('');
+                    reportsArea.querySelectorAll('.delete-report-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const idx = parseInt(btn.dataset.index);
+                            DATA.reports.splice(idx, 1);
+                            saveData(DATA);
+                            renderChairmanPage();
+                        });
+                    });
+                } else {
+                    reportsArea.innerHTML =
+                        '<p style="color:#64748b;">No reports from CEO yet.</p>';
+                }
+            }
+
+            document.getElementById('btn-add-category')?.addEventListener('click', () => {
+                if (currentUser.role !== 'chairman') return;
+                showModal(`
+            <h3>Add New Category</h3>
+            <div class="form-group"><label>Category Name</label><input type="text" id="new-cat-name" placeholder="e.g., Real Estate"></div>
+            <div class="form-group"><label>Investment Amount (Tsh)</label><input type="number" id="new-cat-investment" placeholder="e.g., 150000"></div>
+            <div class="form-group"><label>Max Subscribers</label><input type="number" id="new-cat-max" placeholder="e.g., 100"></div>
+            <div class="form-group"><label>Icon Emoji</label><input type="text" id="new-cat-icon" placeholder="e.g., 🏠"></div>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-add">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="modal-confirm-add">Add Category</button>
+            </div>
+          `);
+                document.getElementById('modal-cancel-add').addEventListener('click', hideModal);
+                document.getElementById('modal-confirm-add').addEventListener('click', () => {
+                    const name = document.getElementById('new-cat-name').value.trim();
+                    const inv = parseInt(document.getElementById('new-cat-investment').value);
+                    const max = parseInt(document.getElementById('new-cat-max').value);
+                    const icon = document.getElementById('new-cat-icon').value.trim() || '📦';
+                    if (!name || !inv || !max) return alert('Please fill all fields.');
+                    const newCat = {
+                        id: 'cat' + DATA.nextCatId,
+                        name,
+                        investment: inv,
+                        maxSubscribers: max,
+                        icon,
+                        color: '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6,
+                            '0'),
+                        subscribers: [],
+                        chatMessages: [],
+                        closed: false,
+                        boardOfDirectors: [],
+                    };
+                    DATA.nextCatId++;
+                    DATA.categories.push(newCat);
+                    saveData(DATA);
+                    hideModal();
+                    renderCategoryGrids();
+                    renderChairmanPage();
+                });
+            });
+
+            document.getElementById('btn-manage-admins')?.addEventListener('click', () => {
+                if (currentUser.role !== 'chairman') return;
+                let adminHTML = DATA.admins.map(a => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;">
+                <span><strong>${a.name}</strong> (${a.role}) - ${a.email}</span>
+                ${a.role!=='chairman' ? `<button class="btn btn-sm btn-danger remove-admin-btn" data-id="${a.id}">Remove</button>` : '<span style="color:#64748b;">Protected</span>'}
+              </div>`).join('');
+                showModal(`
+            <h3>Manage Admins</h3>
+            ${adminHTML}
+            <hr style="margin:16px 0;">
+            <h4>Add New Admin</h4>
+            <div class="form-group"><label>Name</label><input type="text" id="new-admin-name"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="new-admin-email"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="new-admin-password"></div>
+            <div class="form-group"><label>Role</label><select id="new-admin-role"><option value="ceo">CEO</option><option value="director">Director</option></select></div>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-admin">Close</button>
+              <button class="btn btn-primary btn-sm" id="modal-add-admin">Add Admin</button>
+            </div>
+          `);
+                document.getElementById('modal-cancel-admin').addEventListener('click', hideModal);
+                document.getElementById('modal-add-admin').addEventListener('click', () => {
+                    const name = document.getElementById('new-admin-name').value.trim();
+                    const email = document.getElementById('new-admin-email').value.trim()
+                        .toLowerCase();
+                    const password = document.getElementById('new-admin-password').value.trim();
+                    const role = document.getElementById('new-admin-role').value;
+                    if (!name || !email || !password) return alert('Fill all fields.');
+                    if (DATA.admins.find(a => a.email.toLowerCase() === email)) return alert(
+                        'Email already exists.');
+                    DATA.admins.push({ id: generateId(), name, email, password, role });
+                    saveData(DATA);
+                    hideModal();
+                    alert('Admin added!');
+                });
+                document.querySelectorAll('.remove-admin-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.id;
+                        DATA.admins = DATA.admins.filter(a => a.id !== id);
+                        saveData(DATA);
+                        hideModal();
+                        alert('Admin removed.');
+                    });
+                });
+            });
+
+            document.getElementById('btn-edit-about')?.addEventListener('click', () => {
+                showModal(`
+            <h3>Edit About Us</h3>
+            <textarea id="edit-about-text" rows="6" style="width:100%;padding:10px;border-radius:8px;border:2px solid #e2e8f0;">${DATA.aboutUs}</textarea>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-about">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="modal-save-about">Save</button>
+            </div>`);
+                document.getElementById('modal-cancel-about').addEventListener('click', hideModal);
+                document.getElementById('modal-save-about').addEventListener('click', () => {
+                    DATA.aboutUs = document.getElementById('edit-about-text').value;
+                    saveData(DATA);
+                    hideModal();
+                    renderAboutUs();
+                });
+            });
+
+            document.getElementById('btn-edit-contact')?.addEventListener('click', () => {
+                showModal(`
+            <h3>Edit Contact Info</h3>
+            <textarea id="edit-contact-text" rows="5" style="width:100%;padding:10px;border-radius:8px;border:2px solid #e2e8f0;">${DATA.contactInfo}</textarea>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-contact">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="modal-save-contact">Save</button>
+            </div>`);
+                document.getElementById('modal-cancel-contact').addEventListener('click', hideModal);
+                document.getElementById('modal-save-contact').addEventListener('click', () => {
+                    DATA.contactInfo = document.getElementById('edit-contact-text').value;
+                    saveData(DATA);
+                    hideModal();
+                    renderContactUs();
+                });
+            });
+
+            document.getElementById('btn-edit-business')?.addEventListener('click', () => {
+                showModal(`
+            <h3>Edit Business Status</h3>
+            <textarea id="edit-business-text" rows="6" style="width:100%;padding:10px;border-radius:8px;border:2px solid #e2e8f0;">${DATA.businessUpdates}</textarea>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-business">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="modal-save-business">Save</button>
+            </div>`);
+                document.getElementById('modal-cancel-business').addEventListener('click', hideModal);
+                document.getElementById('modal-save-business').addEventListener('click', () => {
+                    DATA.businessUpdates = document.getElementById('edit-business-text').value;
+                    saveData(DATA);
+                    hideModal();
+                    renderBusinessStatus();
+                });
+            });
+
+            document.getElementById('btn-view-reports')?.addEventListener('click', () => {
+                renderChairmanPage();
+                document.getElementById('chairman-reports-area').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // ============ CEO PAGE ============
+            function renderCEOPage() {
+                const statsDiv = document.getElementById('ceo-stats');
+                const totalSubs = DATA.categories.reduce((sum, c) => sum + c.subscribers.length, 0);
+                statsDiv.innerHTML = `
+              <div class="stat-card" style="border-left-color:#10b981;"><div class="stat-value">${DATA.categories.length}</div><div class="stat-label">Categories</div></div>
+              <div class="stat-card" style="border-left-color:#3b82f6;"><div class="stat-value">${totalSubs}</div><div class="stat-label">Total Subscribers</div></div>
+              <div class="stat-card" style="border-left-color:#f59e0b;"><div class="stat-value">${DATA.reports.length}</div><div class="stat-label">Reports Sent</div></div>`;
+            }
+
+            document.getElementById('btn-write-report')?.addEventListener('click', () => {
+                if (currentUser.role !== 'ceo') return;
+                showModal(`
+            <h3>📝 Write Report to Chairman</h3>
+            <textarea id="report-text" rows="8" style="width:100%;padding:10px;border-radius:8px;border:2px solid #e2e8f0;" placeholder="Write your report here..."></textarea>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-report">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="modal-send-report">📤 Send to Chairman</button>
+            </div>`);
+                document.getElementById('modal-cancel-report').addEventListener('click', hideModal);
+                document.getElementById('modal-send-report').addEventListener('click', () => {
+                    const content = document.getElementById('report-text').value.trim();
+                    if (!content) return alert('Please write a report.');
+                    DATA.reports.push({
+                        from: currentUser.name,
+                        fromId: currentUser.id,
+                        content,
+                        timestamp: new Date().toISOString(),
+                    });
+                    saveData(DATA);
+                    hideModal();
+                    alert('Report sent to Chairman successfully!');
+                    renderCEOPage();
+                });
+            });
+
+            // ============ DIRECTOR PAGE ============
+            function renderDirectorPage() {
+                const notifDiv = document.getElementById('director-notifications-sent');
+                if (DATA.notifications.length > 0) {
+                    notifDiv.innerHTML = '<h4 style="margin-top:16px;">📢 Sent Notifications</h4>' + DATA.notifications
+                        .map((n, i) => `
+                <div class="notification-banner">
+                  <strong>${new Date(n.timestamp).toLocaleString()}</strong>
+                  <p>${n.message}</p>
+                </div>`).join('');
+                } else {
+                    notifDiv.innerHTML = '<p style="color:#64748b;margin-top:16px;">No notifications sent yet.</p>';
+                }
+            }
+
+            document.getElementById('btn-send-notification')?.addEventListener('click', () => {
+                if (currentUser.role !== 'director') return;
+                showModal(`
+            <h3>📢 Send Notification to All Users</h3>
+            <textarea id="notif-text" rows="5" style="width:100%;padding:10px;border-radius:8px;border:2px solid #e2e8f0;" placeholder="Write notification message..."></textarea>
+            <div class="modal-actions">
+              <button class="btn btn-outline btn-sm" id="modal-cancel-notif">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="modal-send-notif">📤 Send Notification</button>
+            </div>`);
+                document.getElementById('modal-cancel-notif').addEventListener('click', hideModal);
+                document.getElementById('modal-send-notif').addEventListener('click', () => {
+                    const message = document.getElementById('notif-text').value.trim();
+                    if (!message) return alert('Please write a message.');
+                    DATA.notifications.push({
+                        from: currentUser.name,
+                        message,
+                        timestamp: new Date().toISOString(),
+                    });
+                    saveData(DATA);
+                    hideModal();
+                    alert('Notification sent to all users!');
+                    renderDirectorPage();
+                });
+            });
+
+            // ============ MODAL OVERLAY CLICK ============
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) hideModal();
+            });
+
+            // ============ CHECK REFERRAL ON LOAD ============
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = urlParams.get('ref');
+            if (refParam) {
+                document.getElementById('reg-referral').value = refParam;
+                // Switch to register tab
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('.auth-tab[data-tab="register"]').classList.add('active');
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                adminRoleSelect.style.display = 'none';
+            }
+
+            // ============ INITIAL SETUP ============
+            if (!localStorage.getItem('investco_data')) {
+                saveData(DATA);
+            }
+
+            console.log('🚀 Investment Platform Ready');
+            console.log('👤 Default Admin Credentials:');
+            console.log('  Chairman: chairman@company.com / admin123');
+            console.log('  CEO: ceo@company.com / admin123');
+            console.log('  Director: director@company.com / admin123');
+            console.log('📊 Categories:', DATA.categories.map(c => c.name).join(', '));
+            console.log('💾 Data stored in localStorage: investco_data');
+
+        })();
+    </script>
+</body>
+</html>
